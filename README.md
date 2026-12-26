@@ -1,88 +1,233 @@
-<h1 align="center">Mixed-State Triality in Wave-Packet Neutrino Oscillations</h1>
+<h1 align="center">Triality Relations in Wave-Packet Neutrino Oscillations</h1>
 
 <p align="center">
-  Wave–particle–entanglement–ignorance relation for MINOS, NOvA and DUNE baselines
+  Mixed-state complementarity and the exact tangle for MINOS, NOvA and DUNE baselines
 </p>
 
-<h2>Overview</h2>
-<p>
-  This code treats a time-averaged &nu;<sub>&mu;</sub> wave-packet state in matter as a
-  mixed state of three flavor modes (e, &mu;, &tau;). For the bipartition
-  &mu; | e&tau;, it evaluates the oscillation probabilities and the triality terms of
-  Wu and Wang as functions of energy.
-</p>
+<p><b>Author:</b> Baktiar, Kirori Mal College, University of Delhi</p>
 
-<p align="center">
-  <code>P&#771;&sup2; + V&#771;&sup2; + (4/5)(&tau; + B&sup2;) = 1</code>
-</p>
+<h2>Contents</h2>
+<ol>
+  <li>Repository layout and usage</li>
+  <li>Theory</li>
+  <li>Inputs and wave-packet width fit</li>
+  <li>Figures</li>
+  <li>Energy-bin results</li>
+  <li>Convex-roof validation</li>
+  <li>Second analysis: flavor and wave-packet triality</li>
+  <li>Limitations and references</li>
+</ol>
 
-<p>
-  The tangle is computed from the quantum Fisher information,
-  <code>&tau; = F<sub>Q</sub>[&rho;, &Pi;<sub>&mu;</sub>]</code>, and checked against a
-  direct numerical minimization of the convex roof. This equality holds for the
-  single-excitation state and bipartition used here, not for tangle in general.
-  Since B&sup2; is defined as the remainder, the unit sum is a check of the algebra,
-  not an independent physics test.
-</p>
-
-<h2>Features</h2>
-<ul>
-  <li>Three-flavor oscillations in constant-density matter with Gaussian wave-packet damping</li>
-  <li>Wave-packet and plane-wave curves at the same oscillation parameters</li>
-  <li>Energy-bin averages, uniform in energy (no flux or resolution weighting)</li>
-  <li>Numerical convex-roof test of the tangle</li>
-</ul>
-
-<h2>Requirements</h2>
-<pre><code>pip install numpy scipy matplotlib</code></pre>
-
-<h2>Usage</h2>
-<pre><code>python triality.py</code></pre>
-<p>
-  Each plot window must be closed for the script to continue. The convex-roof check
-  is the slowest step; reduce <code>N_STARTS</code> or <code>N_ENERGY</code> for a quick run.
-</p>
-
-<h2>Outputs</h2>
+<h2>1. Repository layout and usage</h2>
 <table>
-  <tr><th>File or output</th><th>Content</th></tr>
-  <tr><td><code>MINOS_prob_triality.png</code></td><td>Probabilities and triality terms, MINOS</td></tr>
-  <tr><td><code>NOvA_prob_triality.png</code></td><td>Probabilities and triality terms, NOvA</td></tr>
-  <tr><td><code>DUNE_prob_triality.png</code></td><td>Probabilities and triality terms, DUNE</td></tr>
-  <tr><td><code>convex_roof_vs_qfi.png</code></td><td>Convex roof compared with QFI</td></tr>
-  <tr><td>Console</td><td>Energy-bin table and largest convex-roof difference</td></tr>
+  <tr><th>File</th><th>Purpose</th></tr>
+  <tr><td><code>triality.py</code></td><td>Probabilities, flavor-mode triality, energy bins, convex-roof check</td></tr>
+  <tr><td><code>flavor_triality_smearing.py</code></td><td>Flavor and wave-packet triality with energy spread</td></tr>
+  <tr><td><code>figures/</code></td><td>Output figures of <code>triality.py</code></td></tr>
+</table>
+<pre><code>pip install -r requirements.txt
+python triality.py
+python flavor_triality_smearing.py</code></pre>
+<p>
+  Close each plot window to continue. <code>triality.py</code> saves its figures in the
+  current folder. The convex-roof check is slow; reduce <code>N_STARTS</code> or
+  <code>N_ENERGY</code> for a quick run.
+</p>
+
+<h2>2. Theory</h2>
+
+<h3>2.1 State</h3>
+<p>
+  A &nu;<sub>&mu;</sub> wave packet is propagated through constant-density matter and
+  integrated over the unmeasured time of flight. With matter eigenvalues
+  &lambda;<sub>j</sub> and eigenvectors W,
+</p>
+<pre><code>F_ab = sum_jk W_aj W*_mj W*_bk W_mk exp[-i(lam_j - lam_k)L] exp(-D_jk)
+D_jk = [ (lam_j - lam_k) L / (2 sqrt2 E sigma_x) ]^2</code></pre>
+<p>
+  Here m denotes the muon flavor. P(&nu;<sub>&mu;</sub>&rarr;&nu;<sub>&beta;</sub>) =
+  F<sub>&beta;&beta;</sub>. Flavors are treated as modes |e &mu; &tau;&gt;, and only
+  |100&gt;, |010&gt; and |001&gt; are occupied. The bipartition is &mu; | e&tau;.
+</p>
+
+<h3>2.2 Generalized relation (Wu and Wang)</h3>
+<p>Subsystem 1 is the &mu; mode (n = 2) and subsystem 2 the (e, &tau;) modes (n = 4).</p>
+<pre><code>P1^2 = (1 - 2 F_mm)^2                          V1^2 = 0
+P2^2 = (4/3)(F_ee^2 + F_mm^2 + F_tt^2 - 1/4)   V2^2 = (8/3)|F_et|^2
+P~^2 = (2/5) P1^2 + (3/5) P2^2                 V~^2 = (3/5) V2^2
+B^2  = 4 F_mm(1 - F_mm) + 2(F_ee F_tt - |F_et|^2) - tau
+
+P~^2 + V~^2 + (4/5)(tau + B^2) = 1</code></pre>
+<table>
+  <tr><th>Term</th><th>Meaning</th></tr>
+  <tr><td>P~&sup2;</td><td>Weighted predictability</td></tr>
+  <tr><td>V~&sup2;</td><td>Weighted visibility</td></tr>
+  <tr><td>&tau;</td><td>Tangle (entanglement) across &mu; | e&tau;</td></tr>
+  <tr><td>B&sup2;</td><td>Separable uncertainty (ignorance)</td></tr>
+</table>
+<p>
+  B&sup2; is defined as the remainder, so the unit sum checks the algebra and is not an
+  independent physics test. For a plane wave the state is pure and B = 0.
+</p>
+
+<h3>2.3 Tangle: convex roof and quantum Fisher information</h3>
+<pre><code>tau(rho) = min sum_i p_i C^2(psi_i),   rho = sum_i p_i |psi_i&gt;&lt;psi_i|
+C^2(psi_i) = 4 s_i (1 - s_i) = 4 Var(Pi_mu),   s_i = |&lt;010|psi_i&gt;|^2</code></pre>
+<p>
+  Four times the convex roof of a variance is the quantum Fisher information (Yu).
+  Therefore, for this state and bipartition,
+</p>
+<pre><code>tau = F_Q[rho, Pi_mu] = 4 sum_(a&lt;b) (g_a - g_b)^2 / (g_a + g_b) q_a q_b</code></pre>
+<p>
+  g<sub>a</sub> are the eigenvalues of &rho;, q<sub>a</sub> = |&lt;010|g<sub>a</sub>&gt;|&sup2;,
+  and pairs with g<sub>a</sub> + g<sub>b</sub> = 0 are omitted. This equality is not a
+  general property of the tangle.
+</p>
+
+<h2>3. Inputs and wave-packet width fit</h2>
+<table>
+  <tr><th></th><th>MINOS</th><th>NOvA</th><th>DUNE</th></tr>
+  <tr><td>L (km)</td><td>735</td><td>810</td><td>1300</td></tr>
+  <tr><td>Density (g/cm&sup3;)</td><td>2.6</td><td>2.85</td><td>2.848</td></tr>
+  <tr><td>&sigma;<sub>x</sub> (m)</td><td>6.551e-16</td><td>2.812e-16</td><td>3.728e-16</td></tr>
+  <tr><td>sin&sup2;&theta;<sub>12</sub></td><td>0.310</td><td>0.307</td><td>0.307</td></tr>
+  <tr><td>sin&sup2;&theta;<sub>13</sub></td><td>0.0224</td><td>0.0210</td><td>0.0210</td></tr>
+  <tr><td>sin&sup2;&theta;<sub>23</sub></td><td>0.6603</td><td>0.5971</td><td>0.6460</td></tr>
+  <tr><td>&Delta;m&sup2;<sub>21</sub> (eV&sup2;)</td><td>7.39e-5</td><td>7.53e-5</td><td>7.53e-5</td></tr>
+  <tr><td>&Delta;m&sup2;<sub>31</sub> (eV&sup2;)</td><td>2.321e-3</td><td>2.336e-3</td><td>2.381e-3</td></tr>
+  <tr><td>&delta;<sub>CP</sub></td><td>0</td><td>0.82&pi;</td><td>&minus;0.5&pi;</td></tr>
+</table>
+<p>
+  DUNE uses &sigma;<sub>x</sub>, sin&sup2;&theta;<sub>23</sub> and
+  &Delta;m&sup2;<sub>31</sub> from the combined fit; its &delta;<sub>CP</sub> and density
+  are assumed. It is a prediction, not a fit to DUNE data.
+</p>
+<p>
+  The widths come from a Poisson &chi;&sup2; fit to &nu;<sub>&mu;</sub> survival data with a
+  5% normalisation prior. The fitting code and data are not part of this repository.
+</p>
+<table>
+  <tr><th></th><th>MINOS</th><th>NOvA</th><th>Combined</th></tr>
+  <tr><td>Data points</td><td>28</td><td>17</td><td>45</td></tr>
+  <tr><td>&chi;&sup2; minimum</td><td>30.87</td><td>19.59</td><td>51.82</td></tr>
+  <tr><td>&Delta;&chi;&sup2; of plane wave</td><td>about 6.0</td><td>2.0</td><td>7.2</td></tr>
+  <tr><td>90% CL on &sigma;<sub>x</sub> (m)</td><td>[2.1e-16, 1.5e-15]</td><td>&gt; 2.8e-16</td><td>[2.8e-16, 1.5e-15]</td></tr>
+</table>
+<p>
+  The preference for a finite width is moderate, and NOvA alone allows the plane wave.
+  Detector energy resolution is not modelled.
+</p>
+
+<h2>4. Figures</h2>
+<p>
+  Solid curves: wave packet. Dotted curves: plane wave with the <b>same</b> oscillation
+  parameters (not a separate plane-wave fit).
+</p>
+
+<h3>MINOS</h3>
+<p align="center"><img src="figures/MINOS_prob_triality.png" alt="MINOS probabilities and triality terms" width="750"></p>
+
+<h3>NOvA</h3>
+<p align="center"><img src="figures/NOvA_prob_triality.png" alt="NOvA probabilities and triality terms" width="750"></p>
+
+<h3>DUNE</h3>
+<p align="center"><img src="figures/DUNE_prob_triality.png" alt="DUNE probabilities and triality terms" width="750"></p>
+
+<h2>5. Energy-bin results</h2>
+<p>
+  Averages are uniform in energy, with no flux, cross-section or resolution weighting.
+  The bins are analysis bins, not experimental reconstruction bins. WP: wave packet.
+  PW: plane wave. The columns &tau; and B&sup2; include the factor 4/5.
+</p>
+
+<h3>MINOS</h3>
+<table>
+  <tr><th>E (GeV)</th><th>P<sub>&mu;&mu;</sub> WP</th><th>P<sub>&mu;&mu;</sub> PW</th><th>P~&sup2;</th><th>V~&sup2;</th><th>(4/5)&tau; WP</th><th>(4/5)&tau; PW</th><th>(4/5)B&sup2;</th></tr>
+  <tr><td>0.461&ndash;1.0</td><td>0.604</td><td>0.673</td><td>0.248</td><td>0.018</td><td>0.198</td><td>0.495</td><td>0.536</td></tr>
+  <tr><td>1.0&ndash;1.5</td><td>0.170</td><td>0.136</td><td>0.487</td><td>0.080</td><td>0.308</td><td>0.361</td><td>0.126</td></tr>
+  <tr><td>1.5&ndash;2.0</td><td>0.203</td><td>0.195</td><td>0.418</td><td>0.074</td><td>0.475</td><td>0.491</td><td>0.033</td></tr>
+  <tr><td>2.0&ndash;3.0</td><td>0.473</td><td>0.472</td><td>0.195</td><td>0.033</td><td>0.763</td><td>0.771</td><td>0.009</td></tr>
+  <tr><td>3.0&ndash;4.0</td><td>0.696</td><td>0.697</td><td>0.319</td><td>0.011</td><td>0.668</td><td>0.670</td><td>0.002</td></tr>
+  <tr><td>4.0&ndash;6.0</td><td>0.838</td><td>0.838</td><td>0.567</td><td>0.003</td><td>0.429</td><td>0.430</td><td>0.001</td></tr>
+  <tr><td>6.0&ndash;9.705</td><td>0.931</td><td>0.931</td><td>0.794</td><td>0.001</td><td>0.205</td><td>0.205</td><td>0.000</td></tr>
 </table>
 
-<h2>Input parameters</h2>
+<h3>NOvA</h3>
 <table>
-  <tr>
-    <th></th><th>L (km)</th><th>&sigma;<sub>x</sub> (m)</th>
-    <th>sin&sup2;&theta;<sub>23</sub></th><th>&Delta;m&sup2;<sub>31</sub> (eV&sup2;)</th>
-    <th>Source</th>
-  </tr>
-  <tr><td>MINOS</td><td>735</td><td>6.551e-16</td><td>0.6603</td><td>2.321e-3</td><td>MINOS-only fit</td></tr>
-  <tr><td>NOvA</td><td>810</td><td>2.812e-16</td><td>0.5971</td><td>2.336e-3</td><td>NOvA-only fit</td></tr>
-  <tr><td>DUNE</td><td>1300</td><td>3.728e-16</td><td>0.6460</td><td>2.381e-3</td><td>Combined fit (prediction)</td></tr>
+  <tr><th>E (GeV)</th><th>P<sub>&mu;&mu;</sub> WP</th><th>P<sub>&mu;&mu;</sub> PW</th><th>P~&sup2;</th><th>V~&sup2;</th><th>(4/5)&tau; WP</th><th>(4/5)&tau; PW</th><th>(4/5)B&sup2;</th></tr>
+  <tr><td>0.872&ndash;1.25</td><td>0.439</td><td>0.393</td><td>0.201</td><td>0.030</td><td>0.108</td><td>0.629</td><td>0.661</td></tr>
+  <tr><td>1.25&ndash;1.75</td><td>0.162</td><td>0.049</td><td>0.507</td><td>0.063</td><td>0.101</td><td>0.147</td><td>0.329</td></tr>
+  <tr><td>1.75&ndash;2.25</td><td>0.208</td><td>0.178</td><td>0.429</td><td>0.050</td><td>0.396</td><td>0.458</td><td>0.124</td></tr>
+  <tr><td>2.25&ndash;3.0</td><td>0.413</td><td>0.409</td><td>0.212</td><td>0.026</td><td>0.716</td><td>0.758</td><td>0.045</td></tr>
+  <tr><td>3.0&ndash;3.75</td><td>0.601</td><td>0.602</td><td>0.227</td><td>0.012</td><td>0.745</td><td>0.761</td><td>0.017</td></tr>
+  <tr><td>3.75&ndash;4.5</td><td>0.718</td><td>0.719</td><td>0.349</td><td>0.006</td><td>0.638</td><td>0.644</td><td>0.007</td></tr>
 </table>
-<p>
-  The DUNE &delta;<sub>CP</sub> and constant matter density are assumed values.
-  The fitting code is not part of this script.
-</p>
 
-<h2>Limitations</h2>
+<h3>DUNE</h3>
+<table>
+  <tr><th>E (GeV)</th><th>P<sub>&mu;&mu;</sub> WP</th><th>P<sub>&mu;&mu;</sub> PW</th><th>P~&sup2;</th><th>V~&sup2;</th><th>(4/5)&tau; WP</th><th>(4/5)&tau; PW</th><th>(4/5)B&sup2;</th></tr>
+  <tr><td>0.5&ndash;1.0</td><td>0.526</td><td>0.440</td><td>0.162</td><td>0.034</td><td>0.074</td><td>0.509</td><td>0.731</td></tr>
+  <tr><td>1.0&ndash;1.5</td><td>0.675</td><td>0.876</td><td>0.291</td><td>0.015</td><td>0.106</td><td>0.316</td><td>0.588</td></tr>
+  <tr><td>1.5&ndash;2.0</td><td>0.413</td><td>0.396</td><td>0.214</td><td>0.062</td><td>0.454</td><td>0.686</td><td>0.269</td></tr>
+  <tr><td>2.0&ndash;3.0</td><td>0.119</td><td>0.095</td><td>0.555</td><td>0.111</td><td>0.252</td><td>0.272</td><td>0.083</td></tr>
+  <tr><td>3.0&ndash;4.0</td><td>0.265</td><td>0.261</td><td>0.323</td><td>0.067</td><td>0.588</td><td>0.602</td><td>0.021</td></tr>
+  <tr><td>4.0&ndash;5.0</td><td>0.469</td><td>0.469</td><td>0.179</td><td>0.032</td><td>0.781</td><td>0.789</td><td>0.008</td></tr>
+  <tr><td>5.0&ndash;6.0</td><td>0.614</td><td>0.614</td><td>0.229</td><td>0.016</td><td>0.752</td><td>0.755</td><td>0.003</td></tr>
+  <tr><td>6.0&ndash;8.0</td><td>0.743</td><td>0.743</td><td>0.387</td><td>0.007</td><td>0.605</td><td>0.606</td><td>0.001</td></tr>
+</table>
+
+<h3>Main observations</h3>
 <ul>
-  <li>No detector energy resolution and no parameter uncertainties</li>
-  <li>Constant matter density</li>
-  <li>The choice of flavor modes as subsystems is a modelling convention</li>
+  <li>Wave-packet damping mainly affects the low-energy bins, where ignorance takes over part of the weight carried by entanglement in the plane-wave case.</li>
+  <li>Lowest-bin (4/5)&tau;, plane wave to wave packet: MINOS 0.495 to 0.198, NOvA 0.629 to 0.108, DUNE 0.509 to 0.074.</li>
+  <li>At higher energies the two descriptions nearly coincide.</li>
+  <li>A small tangle near a P<sub>&mu;&mu;</sub> minimum is not by itself a sign of decoherence, since &tau; &le; 4P<sub>&mu;&mu;</sub>(1 &minus; P<sub>&mu;&mu;</sub>).</li>
 </ul>
 
-<h2>References</h2>
+<h2>6. Convex-roof validation</h2>
+<p>
+  The convex roof was minimized numerically over five-state mixtures (8 random starts,
+  30 energies per experiment), without using the eigenvalue formula.
+</p>
+<table>
+  <tr><th>Experiment</th><th>max |convex roof &minus; QFI|</th></tr>
+  <tr><td>MINOS</td><td>1.526e-06</td></tr>
+  <tr><td>NOvA</td><td>1.585e-06</td></tr>
+  <tr><td>DUNE</td><td>5.294e-07</td></tr>
+</table>
+<p align="center"><img src="figures/convex_roof_vs_qfi.png" alt="Convex roof compared with quantum Fisher information" width="850"></p>
+
+<h2>7. Second analysis: flavor and wave-packet triality</h2>
+<p>
+  <code>flavor_triality_smearing.py</code> treats the three-level flavor system A as
+  correlated with the wave packet B, at the MINOS baseline, with a Gaussian energy spread
+  &sigma;<sub>E</sub>/E = 0.10:
+</p>
+<pre><code>P^2 + V^2 + E^2 + B^2 = 1</code></pre>
+<p>
+  E&sup2; is the A&ndash;B entanglement and B&sup2; comes from classical ignorance; both are
+  given as <b>bounds</b>. P and V are defined in the matter eigenbasis at the central
+  energy. Inputs: 735 km, 2.6 g/cm&sup3;, &theta;<sub>12</sub> = 33.82&deg;,
+  &theta;<sub>13</sub> = 8.61&deg;, &theta;<sub>23</sub> = 49.7&deg;,
+  &Delta;m&sup2;<sub>21</sub> = 7.39e-5 eV&sup2;, &Delta;m&sup2;<sub>31</sub> = 2.45e-3 eV&sup2;,
+  &delta;<sub>CP</sub> = 0, &sigma;<sub>x</sub> = 3.7e-16 m.
+</p>
+<p>
+  These quantities and inputs differ from those of <code>triality.py</code>, so the two
+  sets of curves should not be compared term by term.
+</p>
+
+<h2>8. Limitations and references</h2>
+<ul>
+  <li>Constant matter density and no propagated parameter uncertainties</li>
+  <li>No detector energy resolution in the fit or in <code>triality.py</code></li>
+  <li>The choice of flavor modes as subsystems, and n = 4 for (e, &tau;), are conventions</li>
+  <li>The second script takes velocity differences from &lambda;<sub>j</sub>/E, exact only in the vacuum ultrarelativistic limit</li>
+</ul>
 <ol>
   <li>W. Wu and J. Wang, <i>Entropy</i> <b>22</b>, 813 (2020)</li>
+  <li>S. D&uuml;rr, <i>Phys. Rev. A</i> <b>64</b>, 042113 (2001)</li>
   <li>S. Yu, <a href="https://arxiv.org/abs/1302.5311">arXiv:1302.5311</a></li>
   <li>G. T&oacute;th and D. Petz, <i>Phys. Rev. A</i> <b>87</b>, 032324 (2013)</li>
   <li>Earlier version of this study: <a href="https://arxiv.org/abs/2609.02975">arXiv:2609.02975</a></li>
-</ol>
-
-<h2>Author</h2>
-<p>Baktiar, Kirori Mal College, University of Delhi</p>
+</ol>y of Delhi</p>
