@@ -33,7 +33,7 @@ python wavepacket.py
 python Triality_PW_vs_WP.py</code></pre>
 
 <p>
-  <code>wavepacket.py</code> reads two Excel files that are <b>included</b> here check the 2 files with extension <b>.xlsx<b>:
+  <code>wavepacket.py</code> reads two Excel files that are <b>included</b> here check the 2 files with extension <b>.xlsx</b>:
   the MINOS data (columns: energy in GeV, mean, upper value, lower value) and the NOvA
   data (columns 1, 2, 7, 8: energy, mean, upper error, lower error). Edit the two file
   paths in the script before running it.
