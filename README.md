@@ -1,37 +1,47 @@
 <h1 align="center">Triality Relations in Wave-Packet Neutrino Oscillations</h1>
 
 <p align="center">
-  Mixed-state complementarity and the exact tangle for MINOS, NOvA and DUNE baselines
+  Wave-packet fits to MINOS and NOvA data, mixed-state complementarity and the exact tangle,
+  with predictions for DUNE
 </p>
 
 <p><b>Author:</b> Baktiar, Kirori Mal College, University of Delhi</p>
 
 <h2>Contents</h2>
 <ol>
-  <li>Repository layout and usage</li>
+  <li>Files and usage</li>
   <li>Theory</li>
-  <li>Inputs and wave-packet width fit</li>
+  <li>Wave-packet width fit</li>
+  <li>Triality inputs</li>
   <li>Figures</li>
   <li>Energy-bin results</li>
   <li>Convex-roof validation</li>
-  <li>Second analysis: flavor and wave-packet triality</li>
   <li>Limitations and references</li>
 </ol>
 
-<h2>1. Repository layout and usage</h2>
+<h2>1. Files and usage</h2>
 <table>
   <tr><th>File</th><th>Purpose</th></tr>
-  <tr><td><code>triality.py</code></td><td>Probabilities, flavor-mode triality, energy bins, convex-roof check</td></tr>
-  <tr><td><code>flavor_triality_smearing.py</code></td><td>Flavor and wave-packet triality with energy spread</td></tr>
-  <tr><td><code>figures/</code></td><td>Output figures of <code>triality.py</code></td></tr>
+  <tr><td><code>wavepacket.py</code></td><td>Fits the wave-packet width &sigma;<sub>x</sub> to MINOS and NOvA data</td></tr>
+  <tr><td><code>Triality_PW_vs_WP.py</code></td><td>Probabilities, triality terms, energy bins, convex-roof check</td></tr>
+  <tr><td><code>*.png</code></td><td>Output figures of <code>Triality_PW_vs_WP.py</code></td></tr>
+  <tr><td><code>LICENSE</code></td><td>License terms</td></tr>
 </table>
-<pre><code>pip install -r requirements.txt
-python triality.py
-python flavor_triality_smearing.py</code></pre>
+
+<pre><code>pip install numpy scipy matplotlib pandas openpyxl
+python wavepacket.py
+python Triality_PW_vs_WP.py</code></pre>
+
 <p>
-  Close each plot window to continue. <code>triality.py</code> saves its figures in the
-  current folder. The convex-roof check is slow; reduce <code>N_STARTS</code> or
-  <code>N_ENERGY</code> for a quick run.
+  <code>wavepacket.py</code> reads two Excel files that are <b>not included</b> here:
+  the MINOS data (columns: energy in GeV, mean, upper value, lower value) and the NOvA
+  data (columns 1, 2, 7, 8: energy, mean, upper error, lower error). Edit the two file
+  paths in the script before running it.
+</p>
+<p>
+  The triality script uses the fitted values entered by hand, so it runs without the data.
+  Close each plot window to continue. The convex-roof check is slow; reduce
+  <code>N_STARTS</code> or <code>N_ENERGY</code> for a quick run.
 </p>
 
 <h2>2. Theory</h2>
@@ -45,7 +55,7 @@ python flavor_triality_smearing.py</code></pre>
 <pre><code>F_ab = sum_jk W_aj W*_mj W*_bk W_mk exp[-i(lam_j - lam_k)L] exp(-D_jk)
 D_jk = [ (lam_j - lam_k) L / (2 sqrt2 E sigma_x) ]^2</code></pre>
 <p>
-  Here m denotes the muon flavor. P(&nu;<sub>&mu;</sub>&rarr;&nu;<sub>&beta;</sub>) =
+  Here m denotes the muon flavor, and P(&nu;<sub>&mu;</sub>&rarr;&nu;<sub>&beta;</sub>) =
   F<sub>&beta;&beta;</sub>. Flavors are treated as modes |e &mu; &tau;&gt;, and only
   |100&gt;, |010&gt; and |001&gt; are occupied. The bipartition is &mu; | e&tau;.
 </p>
@@ -84,7 +94,33 @@ C^2(psi_i) = 4 s_i (1 - s_i) = 4 Var(Pi_mu),   s_i = |&lt;010|psi_i&gt;|^2</code
   general property of the tangle.
 </p>
 
-<h2>3. Inputs and wave-packet width fit</h2>
+<h2>3. Wave-packet width fit</h2>
+<p>
+  Each survival-probability point is converted to an effective event number,
+  N = (P/&sigma;)&sup2;, and fitted with a Poisson &chi;&sup2; with a 5% normalisation
+  prior per experiment. No external priors on the oscillation parameters are used.
+  &sigma;<sub>x</sub> is scanned on 50 points from 1e-18 to 1e-12 m, while
+  sin&sup2;&theta;<sub>23</sub>, &Delta;m&sup2;<sub>31</sub> and the normalisation are
+  refitted at each point. The combined fit shares &sigma;<sub>x</sub>,
+  sin&sup2;&theta;<sub>23</sub> and &Delta;m&sup2;<sub>31</sub>.
+</p>
+<table>
+  <tr><th></th><th>MINOS</th><th>NOvA</th><th>Combined</th></tr>
+  <tr><td>Data points</td><td>28</td><td>17</td><td>45</td></tr>
+  <tr><td>Best-fit &sigma;<sub>x</sub> (m)</td><td>6.551e-16</td><td>2.812e-16</td><td>3.728e-16</td></tr>
+  <tr><td>sin&sup2;&theta;<sub>23</sub></td><td>0.6603</td><td>0.5971</td><td>0.6460</td></tr>
+  <tr><td>&Delta;m&sup2;<sub>31</sub> (eV&sup2;)</td><td>2.321e-3</td><td>2.336e-3</td><td>2.381e-3</td></tr>
+  <tr><td>&chi;&sup2; minimum</td><td>30.87</td><td>19.59</td><td>51.82</td></tr>
+  <tr><td>&Delta;&chi;&sup2; of plane wave</td><td>about 6.0</td><td>2.0</td><td>7.2</td></tr>
+  <tr><td>90% CL on &sigma;<sub>x</sub> (m)</td><td>[2.1e-16, 1.5e-15]</td><td>&gt; 2.8e-16</td><td>[2.8e-16, 1.5e-15]</td></tr>
+</table>
+<p>
+  The preference for a finite width is moderate, and NOvA alone allows the plane wave.
+  For MINOS the &Delta;&chi;&sup2; is read from the plateau of the profile, since the
+  direct plane-wave minimisation (6.55) appears to stop in a local minimum.
+</p>
+
+<h2>4. Triality inputs</h2>
 <table>
   <tr><th></th><th>MINOS</th><th>NOvA</th><th>DUNE</th></tr>
   <tr><td>L (km)</td><td>735</td><td>810</td><td>1300</td></tr>
@@ -98,42 +134,27 @@ C^2(psi_i) = 4 s_i (1 - s_i) = 4 Var(Pi_mu),   s_i = |&lt;010|psi_i&gt;|^2</code
   <tr><td>&delta;<sub>CP</sub></td><td>0</td><td>0.82&pi;</td><td>&minus;0.5&pi;</td></tr>
 </table>
 <p>
-  DUNE uses &sigma;<sub>x</sub>, sin&sup2;&theta;<sub>23</sub> and
-  &Delta;m&sup2;<sub>31</sub> from the combined fit; its &delta;<sub>CP</sub> and density
-  are assumed. It is a prediction, not a fit to DUNE data.
-</p>
-<p>
-  The widths come from a Poisson &chi;&sup2; fit to &nu;<sub>&mu;</sub> survival data with a
-  5% normalisation prior. The fitting code and data are not part of this repository.
-</p>
-<table>
-  <tr><th></th><th>MINOS</th><th>NOvA</th><th>Combined</th></tr>
-  <tr><td>Data points</td><td>28</td><td>17</td><td>45</td></tr>
-  <tr><td>&chi;&sup2; minimum</td><td>30.87</td><td>19.59</td><td>51.82</td></tr>
-  <tr><td>&Delta;&chi;&sup2; of plane wave</td><td>about 6.0</td><td>2.0</td><td>7.2</td></tr>
-  <tr><td>90% CL on &sigma;<sub>x</sub> (m)</td><td>[2.1e-16, 1.5e-15]</td><td>&gt; 2.8e-16</td><td>[2.8e-16, 1.5e-15]</td></tr>
-</table>
-<p>
-  The preference for a finite width is moderate, and NOvA alone allows the plane wave.
-  Detector energy resolution is not modelled.
+  DUNE uses the combined-fit &sigma;<sub>x</sub>, sin&sup2;&theta;<sub>23</sub> and
+  &Delta;m&sup2;<sub>31</sub>; its &delta;<sub>CP</sub> and density are assumed.
+  It is a prediction, not a fit to DUNE data.
 </p>
 
-<h2>4. Figures</h2>
+<h2>5. Figures</h2>
 <p>
   Solid curves: wave packet. Dotted curves: plane wave with the <b>same</b> oscillation
   parameters (not a separate plane-wave fit).
 </p>
 
 <h3>MINOS</h3>
-<p align="center"><img src="figures/MINOS_prob_triality.png" alt="MINOS probabilities and triality terms" width="750"></p>
+<p align="center"><img src="MINOS_prob_triality.png" alt="MINOS probabilities and triality terms" width="750"></p>
 
 <h3>NOvA</h3>
-<p align="center"><img src="figures/NOvA_prob_triality.png" alt="NOvA probabilities and triality terms" width="750"></p>
+<p align="center"><img src="NOvA_prob_triality.png" alt="NOvA probabilities and triality terms" width="750"></p>
 
 <h3>DUNE</h3>
-<p align="center"><img src="figures/DUNE_prob_triality.png" alt="DUNE probabilities and triality terms" width="750"></p>
+<p align="center"><img src="DUNE_prob_triality.png" alt="DUNE probabilities and triality terms" width="750"></p>
 
-<h2>5. Energy-bin results</h2>
+<h2>6. Energy-bin results</h2>
 <p>
   Averages are uniform in energy, with no flux, cross-section or resolution weighting.
   The bins are analysis bins, not experimental reconstruction bins. WP: wave packet.
@@ -184,7 +205,7 @@ C^2(psi_i) = 4 s_i (1 - s_i) = 4 Var(Pi_mu),   s_i = |&lt;010|psi_i&gt;|^2</code
   <li>A small tangle near a P<sub>&mu;&mu;</sub> minimum is not by itself a sign of decoherence, since &tau; &le; 4P<sub>&mu;&mu;</sub>(1 &minus; P<sub>&mu;&mu;</sub>).</li>
 </ul>
 
-<h2>6. Convex-roof validation</h2>
+<h2>7. Convex-roof validation</h2>
 <p>
   The convex roof was minimized numerically over five-state mixtures (8 random starts,
   30 energies per experiment), without using the eigenvalue formula.
@@ -195,34 +216,14 @@ C^2(psi_i) = 4 s_i (1 - s_i) = 4 Var(Pi_mu),   s_i = |&lt;010|psi_i&gt;|^2</code
   <tr><td>NOvA</td><td>1.585e-06</td></tr>
   <tr><td>DUNE</td><td>5.294e-07</td></tr>
 </table>
-<p align="center"><img src="figures/convex_roof_vs_qfi.png" alt="Convex roof compared with quantum Fisher information" width="850"></p>
-
-<h2>7. Second analysis: flavor and wave-packet triality</h2>
-<p>
-  <code>flavor_triality_smearing.py</code> treats the three-level flavor system A as
-  correlated with the wave packet B, at the MINOS baseline, with a Gaussian energy spread
-  &sigma;<sub>E</sub>/E = 0.10:
-</p>
-<pre><code>P^2 + V^2 + E^2 + B^2 = 1</code></pre>
-<p>
-  E&sup2; is the A&ndash;B entanglement and B&sup2; comes from classical ignorance; both are
-  given as <b>bounds</b>. P and V are defined in the matter eigenbasis at the central
-  energy. Inputs: 735 km, 2.6 g/cm&sup3;, &theta;<sub>12</sub> = 33.82&deg;,
-  &theta;<sub>13</sub> = 8.61&deg;, &theta;<sub>23</sub> = 49.7&deg;,
-  &Delta;m&sup2;<sub>21</sub> = 7.39e-5 eV&sup2;, &Delta;m&sup2;<sub>31</sub> = 2.45e-3 eV&sup2;,
-  &delta;<sub>CP</sub> = 0, &sigma;<sub>x</sub> = 3.7e-16 m.
-</p>
-<p>
-  These quantities and inputs differ from those of <code>triality.py</code>, so the two
-  sets of curves should not be compared term by term.
-</p>
+<p align="center"><img src="convex_roof_vs_qfi.png" alt="Convex roof compared with quantum Fisher information" width="850"></p>
 
 <h2>8. Limitations and references</h2>
 <ul>
-  <li>Constant matter density and no propagated parameter uncertainties</li>
-  <li>No detector energy resolution in the fit or in <code>triality.py</code></li>
+  <li>No detector energy resolution in the fit or in the triality calculation</li>
+  <li>Data points are digitised, and significances are Gaussian equivalents</li>
+  <li>Constant matter density and no parameter uncertainties propagated to the triality terms</li>
   <li>The choice of flavor modes as subsystems, and n = 4 for (e, &tau;), are conventions</li>
-  <li>The second script takes velocity differences from &lambda;<sub>j</sub>/E, exact only in the vacuum ultrarelativistic limit</li>
 </ul>
 <ol>
   <li>W. Wu and J. Wang, <i>Entropy</i> <b>22</b>, 813 (2020)</li>
@@ -230,4 +231,4 @@ C^2(psi_i) = 4 s_i (1 - s_i) = 4 Var(Pi_mu),   s_i = |&lt;010|psi_i&gt;|^2</code
   <li>S. Yu, <a href="https://arxiv.org/abs/1302.5311">arXiv:1302.5311</a></li>
   <li>G. T&oacute;th and D. Petz, <i>Phys. Rev. A</i> <b>87</b>, 032324 (2013)</li>
   <li>Earlier version of this study: <a href="https://arxiv.org/abs/2609.02975">arXiv:2609.02975</a></li>
-</ol>y of Delhi</p>
+</ol>
