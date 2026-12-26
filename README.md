@@ -33,7 +33,7 @@ python wavepacket.py
 python Triality_PW_vs_WP.py</code></pre>
 
 <p>
-  <code>wavepacket.py</code> reads two Excel files that are <b>not included</b> here:
+  <code>wavepacket.py</code> reads two Excel files that are <b>included</b> here check the 2 files with extension <b>.xlsx<b>:
   the MINOS data (columns: energy in GeV, mean, upper value, lower value) and the NOvA
   data (columns 1, 2, 7, 8: energy, mean, upper error, lower error). Edit the two file
   paths in the script before running it.
@@ -222,8 +222,6 @@ C^2(psi_i) = 4 s_i (1 - s_i) = 4 Var(Pi_mu),   s_i = |&lt;010|psi_i&gt;|^2</code
 <ul>
   <li>No detector energy resolution in the fit or in the triality calculation</li>
   <li>Data points are digitised, and significances are Gaussian equivalents</li>
-  <li>Constant matter density and no parameter uncertainties propagated to the triality terms</li>
-  <li>The choice of flavor modes as subsystems, and n = 4 for (e, &tau;), are conventions</li>
 </ul>
 <ol>
   <li>W. Wu and J. Wang, <i>Entropy</i> <b>22</b>, 813 (2020)</li>
